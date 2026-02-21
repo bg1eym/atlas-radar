@@ -6,3 +6,10 @@ out/cache
 .env
 .env.*
 *.log
+
+node_modules/
+out/
+dist/
+.cache/
+runtime/**/cache/
+.DS_Store
