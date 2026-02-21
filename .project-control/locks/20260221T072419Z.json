@@ -1,0 +1,11 @@
+{
+  "repo": "atlas-radar",
+  "local_git_sha": "e93fd59f5414afcd48a5dcc17f2df0e36af834d5",
+  "branch": "main",
+  "timestamp_utc": "2026-02-21T07:24:19Z",
+  "target_service": "",
+  "identity_url": "",
+  "identity_raw": "{}",
+  "service_git_sha": "e93fd59f5414afcd48a5dcc17f2df0e36af834d5",
+  "result": "PASS"
+}

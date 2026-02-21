@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT=$(git rev-parse --show-toplevel)
+cd "$ROOT"
+PC=".project-control"
+LOCKS="$PC/locks"
+RUNS="$PC/03-runs"
+MAX_AGE_MIN=60
+RECENT_LOCK=$(find "$LOCKS" -name "*.json" -mmin -$MAX_AGE_MIN 2>/dev/null | head -1 || true)
+if [ -z "$RECENT_LOCK" ]; then
+  LATEST_LOCK=$(ls -t "$LOCKS"/*.json 2>/dev/null | head -1 || true)
+  if [ -z "$LATEST_LOCK" ]; then
+    echo "=========================================="
+    echo "FAIL: No lock file in $LOCKS"
+    echo "Run: npm run pck -- PCK-ID TARGET_SERVICE IDENTITY_URL"
+    echo "=========================================="
+    exit 1
+  fi
+  echo "=========================================="
+  echo "FAIL: No lock from last ${MAX_AGE_MIN}min"
+  echo "Run: npm run pck -- PCK-ID TARGET_SERVICE IDENTITY_URL"
+  echo "=========================================="
+  exit 1
+fi
+RESULT=$(jq -r '.result // "FAIL"' "$RECENT_LOCK" 2>/dev/null || echo "FAIL")
+if [ "$RESULT" != "PASS" ]; then
+  echo "=========================================="
+  echo "FAIL: Latest lock result=$RESULT"
+  echo "=========================================="
+  exit 1
+fi
+LATEST_REPORT=$(ls -t "$RUNS"/PCK-*.md 2>/dev/null | head -1 || true)
+if [ -n "$LATEST_REPORT" ] && [ -f "$LATEST_REPORT" ]; then
+  if ! grep -q "Inherited State from Previous Iteration" "$LATEST_REPORT"; then
+    echo "=========================================="
+    echo "FAIL: Latest report missing Inherited State section"
+    echo "=========================================="
+    exit 1
+  fi
+fi
+echo "PASS: pre-push gate"
